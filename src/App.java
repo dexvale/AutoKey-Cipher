@@ -6,8 +6,8 @@ public class App {
         return Character.toUpperCase(c) - 'A';
     }
 
-    private static char numToChar(int n) {
-        return (char) (n + 'A');
+    private static char numToChar(int n, boolean isLower) {
+        return (char) (n + (isLower ? 'a' : 'A'));
     }
 
     private static boolean isNumeric(String key) {
@@ -15,45 +15,69 @@ public class App {
     }
 
     public static String encrypt(String plaintext, String key) {
-        plaintext = plaintext.toUpperCase().replaceAll("[^A-Z]", "");
+        
         StringBuilder fullkey = new StringBuilder();
         if (isNumeric(key)) {
             int k = Integer.parseInt(key) % 26;
-            fullkey.append(numToChar(k));
+            fullkey.append((char) (k+'A'));
         } else {
             fullkey.append(key.toUpperCase());
         }
-        while (fullkey.length() < plaintext.length()) {
-            fullkey.append(plaintext.charAt(fullkey.length() - (isNumeric(key) ? 1 : key.length())));
+        while (fullkey.length() < plaintext.replaceAll("[^a-zA-Z]", "").length()) {
+            fullkey.append(plaintext.replaceAll("[^a-zA-Z]", "").charAt(fullkey.length() - (isNumeric(key) ? 1 : key.length())));
         }
         StringBuilder ciphertext = new StringBuilder();
+        int keyIndex = 0;
         for (int i = 0; i < plaintext.length(); i++) {
-            int p = charToNum(plaintext.charAt(i));
-            int k = charToNum(fullkey.charAt(i));
-            int c = (p + k) % 26;
-            ciphertext.append(numToChar(c));
+
+            char ch = plaintext.charAt(i);
+
+            if (Character.isLetter(ch)) {
+                boolean isLower = Character.isLowerCase(ch);
+
+                int p = charToNum(ch);
+                int k = charToNum(fullkey.charAt(keyIndex));
+                int c = (p + k) % 26;
+
+                ciphertext.append(numToChar(c, isLower));
+                keyIndex++;
+            } else {
+                ciphertext.append(ch); 
+            }
         }
         return ciphertext.toString();
     }
 
     public static String decrypt(String ciphertext, String key) {
-        ciphertext = ciphertext.toUpperCase().replaceAll("[^A-Z]", "");
+       
         StringBuilder plaintext = new StringBuilder();
         StringBuilder fullkey = new StringBuilder();
         if (isNumeric(key)) {
             int k = Integer.parseInt(key) % 26;
-            fullkey.append(numToChar(k));
+            fullkey.append((char) (k + 'A'));
         } else {
             fullkey.append(key.toUpperCase());
         }
+        int keyIndex = 0;
         for (int i = 0; i < ciphertext.length(); i++) {
-            int c = charToNum(ciphertext.charAt(i));
-            int k = charToNum(fullkey.charAt(i));
-            int p = (c - k + 26) % 26;
-            char plainchar = numToChar(p);
-            plaintext.append(plainchar);
-            fullkey.append(plainchar);
+            char ch = ciphertext.charAt(i);
+             if (Character.isLetter(ch)) {
+                boolean isLower = Character.isLowerCase(ch);
+
+                int c = charToNum(ch);
+                int k = charToNum(fullkey.charAt(keyIndex));
+                int p = (c - k + 26) % 26;
+
+                char plainchar = numToChar(p, isLower);
+                plaintext.append(plainchar);
+
+                fullkey.append(Character.toUpperCase(plainchar));
+                keyIndex++;
+            } else {
+                plaintext.append(ch);
+            }
         }
+
         return plaintext.toString();
     }
 
