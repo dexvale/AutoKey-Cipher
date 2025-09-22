@@ -66,7 +66,10 @@ public class App {
             String p = sc.nextLine();
             System.out.print("Enter a key: ");
             String k = sc.nextLine();
+
             String e = encrypt(p, k);
+            System.out.println("Encrypt: "+e);
+            
             String d = decrypt(e, k);
             System.out.println("Decrypt: " + d);
 
